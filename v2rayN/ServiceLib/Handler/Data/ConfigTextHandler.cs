@@ -139,9 +139,27 @@ public static class ConfigTextHandler
 
         if (config.UiItem.CurrentLanguage.IsNullOrEmpty())
         {
-            config.UiItem.CurrentLanguage = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName.Equals("zh", StringComparison.CurrentCultureIgnoreCase)
+            var sysLang = Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName;
+            config.UiItem.CurrentLanguage = sysLang.Equals("zh", StringComparison.CurrentCultureIgnoreCase)
                 ? Global.Languages.First()
-                : Global.Languages[2];
+                : sysLang.Equals("ru", StringComparison.CurrentCultureIgnoreCase)
+                    ? "ru"
+                    : Global.Languages[2];
+            await SaveConfig();
+        }
+        else if (!config.UiItem.SimpleLangMigrated
+            && config.UiItem.CurrentLanguage == "en"
+            && Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName.Equals("ru", StringComparison.CurrentCultureIgnoreCase))
+        {
+            // One-time migration for existing installs: the old default was English.
+            config.UiItem.CurrentLanguage = "ru";
+            config.UiItem.SimpleLangMigrated = true;
+            await SaveConfig();
+        }
+        else if (!config.UiItem.SimpleLangMigrated)
+        {
+            config.UiItem.SimpleLangMigrated = true;
+            await SaveConfig();
         }
 
         config.SimpleDNSItem ??= ConfigDbHandler.InitBuiltinSimpleDNS();

@@ -123,7 +123,21 @@ public partial class MainWindow
 
             ViewModel.ShowHideWindowInteraction.RegisterHandler(interaction =>
             {
-                ShowHideWindow(interaction.Input);
+                if (_config.UiItem.SimpleMode)
+                {
+                    if (_simpleWindow?.IsVisible == true && interaction.Input != true)
+                    {
+                        _simpleWindow.Hide();
+                    }
+                    else if (interaction.Input != false)
+                    {
+                        OpenSimpleWindow();
+                    }
+                }
+                else
+                {
+                    ShowHideWindow(interaction.Input);
+                }
                 interaction.SetOutput(RxVoid.Default);
             }).DisposeWith(disposables);
 
@@ -177,6 +191,10 @@ public partial class MainWindow
     {
         if (_simpleWindow != null)
         {
+            if (!_simpleWindow.IsVisible)
+            {
+                _simpleWindow.Show();
+            }
             _simpleWindow.Activate();
             return;
         }
@@ -184,7 +202,10 @@ public partial class MainWindow
         win.Closed += (_, _) =>
         {
             _simpleWindow = null;
-            ShowHideWindow(true);
+            if (!_config.UiItem.SimpleMode)
+            {
+                ShowHideWindow(true);
+            }
         };
         _simpleWindow = win;
         ShowHideWindow(false);

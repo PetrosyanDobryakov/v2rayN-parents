@@ -14,14 +14,12 @@
     Style="{StaticResource WindowGlobal}"
     WindowStartupLocation="CenterScreen"
     mc:Ignorable="d">
-    <DockPanel Margin="20,16,20,12">
-        <Button
-            x:Name="btnBack"
-            DockPanel.Dock="Bottom"
-            HorizontalAlignment="Center"
-            Margin="0,12,0,4"
-            Content="{x:Static resx:ResUI.SimpleExitToFull}"
-            Style="{StaticResource DefButton}" />
+    <DockPanel Margin="20,16,20,8">
+        <TextBlock DockPanel.Dock="Bottom" HorizontalAlignment="Center" Margin="0,4,0,4" Opacity="0.75">
+            <Hyperlink Click="linkAdvanced_Click">
+                <TextBlock Text="{x:Static resx:ResUI.SimpleExitToFull}" />
+            </Hyperlink>
+        </TextBlock>
         <ScrollViewer VerticalScrollBarVisibility="Auto">
             <StackPanel HorizontalAlignment="Stretch">
                 <StackPanel

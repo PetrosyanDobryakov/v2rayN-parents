@@ -105,6 +105,7 @@ public class UIItem
     public bool SimpleMode { get; set; }
     public string SimpleRegion { get; set; } = "AUTO";
     public string SimpleRouting { get; set; } = "auto";
+    public bool SimpleLangMigrated { get; set; }
     public string? SimpleTopRemarks { get; set; }
     public long SimpleTopTime { get; set; }
     public long SimpleCoresTime { get; set; }

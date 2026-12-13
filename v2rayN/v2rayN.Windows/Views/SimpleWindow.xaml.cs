@@ -4,9 +4,12 @@ namespace v2rayN.Views;
 
 public partial class SimpleWindow
 {
+    private bool _allowClose;
+
     public SimpleWindow()
     {
         InitializeComponent();
+        Closing += SimpleWindow_Closing;
 
         chkTun.Checked += async (_, _) => await SafeSetTunAsync(true);
         chkTun.Unchecked += async (_, _) => await SafeSetTunAsync(false);
@@ -40,8 +43,6 @@ public partial class SimpleWindow
             this.OneWayBind(ViewModel, vm => vm.ErrorText, v => v.txtError.Text).DisposeWith(disposables);
 
             this.BindCommand(ViewModel, vm => vm.ToggleConnectCmd, v => v.btnConnect).DisposeWith(disposables);
-            this.BindCommand(ViewModel, vm => vm.ExitSimpleModeCmd, v => v.btnBack).DisposeWith(disposables);
-            ViewModel.ExitSimpleModeCmd.Subscribe(_ => Close()).DisposeWith(disposables);
 
             ViewModel.WhenAnyValue(v => v.IsBusy, v => v.IsRunning, (busy, running) => (busy, running))
                 .ObserveOn(RxSchedulers.MainThreadScheduler)
@@ -56,6 +57,27 @@ public partial class SimpleWindow
                         : (t.running ? Brushes.ForestGreen : Brushes.Gray);
                 }).DisposeWith(disposables);
         });
+    }
+
+    private async void linkAdvanced_Click(object sender, RoutedEventArgs e)
+    {
+        if (ViewModel == null)
+        {
+            return;
+        }
+        _allowClose = true;
+        await ViewModel.DisableSimpleModeAsync();
+        Close();
+    }
+
+    private void SimpleWindow_Closing(object? sender, CancelEventArgs e)
+    {
+        // X hides to tray and stays in simple mode, like the main window.
+        if (!_allowClose)
+        {
+            e.Cancel = true;
+            Hide();
+        }
     }
 
     private async Task SafeSetTunAsync(bool enabled)
