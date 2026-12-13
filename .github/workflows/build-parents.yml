@@ -1,0 +1,116 @@
+name: parents Windows release
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "GitHub release tag to create/update (e.g. v8.0.6). Empty = build only."
+        required: false
+        type: string
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  build:
+    uses: ./.github/workflows/build.yml
+    with:
+      target: windows
+      project: ./v2rayN.Windows/v2rayN.Windows.csproj
+
+  package-zip:
+    name: package zip x64 arm64
+    needs: build
+    strategy:
+      matrix:
+        arch: [x64, arm64]
+    runs-on: ubuntu-latest
+    env:
+      Target: windows
+      Arch: |-
+        ${{
+          matrix.arch == 'x64' && '64' ||
+          matrix.arch
+        }}
+    steps:
+      - name: Restore build artifacts
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{ matrix.arch }}
+          path: v2rayN-windows-${{ env.Arch }}
+
+      - name: Get v2rayN-core-bin
+        run: |
+          wget -nv -O "v2rayN-windows-${{ env.Arch }}.zip" "https://github.com/2dust/v2rayN-core-bin/raw/refs/heads/master/v2rayN-windows-${{ env.Arch }}.zip"
+
+      - name: Package zip archive
+        shell: bash
+        run: |
+          7z a -tZip "v2rayN-windows-${{ env.Arch }}.zip" "v2rayN-windows-${{ env.Arch }}" -mx1
+
+      - name: Upload zip artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: parents-release-windows-${{ matrix.arch }}
+          path: v2rayN-windows-${{ env.Arch }}.zip
+          if-no-files-found: error
+
+  installer:
+    name: build setup exe
+    needs: build
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          fetch-depth: 1
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Setup .NET 8 runtime (WiX 7 requirement)
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Build installer (v2rayN Simple)
+        shell: pwsh
+        run: |
+          ./scripts/package-windows.ps1 -Arch x64 -Flavor wpf -ProductSuffix Parents
+
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: parents-setup-windows-x64
+          path: dist/v2rayN-windows-64-parents.exe
+          if-no-files-found: error
+
+  release:
+    name: publish GitHub release
+    if: inputs.release_tag != ''
+    needs: [package-zip, installer]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v8
+        with:
+          path: release-assets
+          pattern: parents-*
+          merge-multiple: true
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.release_tag }}
+          name: v2rayN Simple ${{ inputs.release_tag }}
+          body: |
+            v2rayN Simple (parents fork): one-tap auto-connect, region picker, own update channel.
+            Coexists with upstream v2rayN (separate install folder, shortcuts and upgrade codes).
+            Portable ZIP updates itself from this repository; run the setup EXE for a first install.
+          files: release-assets/*
+          draft: false
+          prerelease: false
