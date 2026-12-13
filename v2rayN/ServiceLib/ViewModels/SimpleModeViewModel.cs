@@ -152,7 +152,16 @@ public partial class SimpleModeViewModel : MyReactiveObject
             if (fastResolved.Count > 0)
             {
                 PushLog(string.Format(ResUI.SimpleLogPinging, fastResolved.Count));
-                await TestProfilesAsync(fastResolved, FastPingBudget, _cts.Token);
+                var fastItems = new List<ProfileItem>();
+                foreach (var s in fastResolved)
+                {
+                    var p = await ConfigDbQuery.GetProfileItem(s.IndexId);
+                    if (p is not null)
+                    {
+                        fastItems.Add(p);
+                    }
+                }
+                await TestProfilesAsync(fastItems, FastPingBudget, _cts.Token);
                 var fresh = await ReadSnapshotsAsync();
                 var wanted = fastResolved.Select(s => s.IndexId).ToHashSet();
                 var fastBest = fresh
@@ -258,7 +267,7 @@ public partial class SimpleModeViewModel : MyReactiveObject
     {
         if (await ConfigTextHandler.SetDefaultServerIndex(best.IndexId) != 0)
         {
-            Fail(ResUI.OperationFailure);
+            Fail(ResUI.OperationFailed);
             return;
         }
         SelectedRemark = best.Remarks;
@@ -316,17 +325,8 @@ public partial class SimpleModeViewModel : MyReactiveObject
         });
     }
 
-    private async Task TestProfilesAsync(List<SimpleServerSnapshot> snapshots, TimeSpan budget, CancellationToken ct)
+    private async Task TestProfilesAsync(List<ProfileItem> items, TimeSpan budget, CancellationToken ct)
     {
-        var items = new List<ProfileItem>();
-        foreach (var s in snapshots)
-        {
-            var p = await ConfigDbQuery.GetProfileItem(s.IndexId);
-            if (p is not null)
-            {
-                items.Add(p);
-            }
-        }
         if (items.Count == 0)
         {
             return;
