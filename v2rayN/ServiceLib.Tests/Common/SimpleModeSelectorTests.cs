@@ -27,7 +27,7 @@ public class SimpleModeSelectorTests
             new("de", "Frankfurt 1", "", 100),
             new("lv", "Riga 1", "", 200),
         };
-        await SimpleModeSelector.PickBest(servers, "AUTO")!.Guid.Should().BeEqualTo("lv");
+        await SimpleModeSelector.PickBest(servers, "AUTO")!.IndexId.Should().BeEqualTo("lv");
     }
 
     [Test]
@@ -38,7 +38,7 @@ public class SimpleModeSelectorTests
             new("de1", "Frankfurt 1", "", 100),
             new("lv1", "Riga 1", "", 50),
         };
-        await SimpleModeSelector.PickBest(servers, "DE")!.Guid.Should().BeEqualTo("de1");
+        await SimpleModeSelector.PickBest(servers, "DE")!.IndexId.Should().BeEqualTo("de1");
         await SimpleModeSelector.PickBest(servers, "RU").Should().BeNull();
     }
 
