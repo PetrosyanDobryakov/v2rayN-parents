@@ -1,11 +1,9 @@
 using System.Collections.ObjectModel;
-using System.Reactive;
 using ServiceLib.Common;
 using ServiceLib.Handler;
 using ServiceLib.Handler.Data;
 using ServiceLib.Manager;
 using ServiceLib.Models;
-using ServiceLib.Models.Dtos;
 using ServiceLib.Models.Entities;
 using ServiceLib.Services;
 
@@ -61,8 +59,8 @@ public partial class SimpleModeViewModel : MyReactiveObject
 
     public ObservableCollection<string> LogLines { get; } = [];
 
-    public ReactiveCommand<Unit, Unit> ToggleConnectCmd { get; }
-    public ReactiveCommand<Unit, Unit> ExitSimpleModeCmd { get; }
+    public ReactiveCommand<RxVoid, RxVoid> ToggleConnectCmd { get; }
+    public ReactiveCommand<RxVoid, RxVoid> ExitSimpleModeCmd { get; }
 
     public SimpleModeViewModel(Config config, MainWindowViewModel mainVm)
     {
