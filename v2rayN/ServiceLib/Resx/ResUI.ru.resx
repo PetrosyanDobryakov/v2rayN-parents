@@ -2043,4 +2043,124 @@
   <data name="MsgRemoveInsecureServerResult" xml:space="preserve">
     <value>Удалено небезопасных конфигураций: {0}</value>
   </data>
+  <data name="SimpleModeTitle" xml:space="preserve">
+    <value>Простой режим</value>
+  </data>
+  <data name="SimpleConnect" xml:space="preserve">
+    <value>Подключить</value>
+  </data>
+  <data name="SimpleDisconnect" xml:space="preserve">
+    <value>Отключить</value>
+  </data>
+  <data name="SimpleTapToConnect" xml:space="preserve">
+    <value>Нажмите кнопку, чтобы подключить</value>
+  </data>
+  <data name="SimpleTapToDisconnect" xml:space="preserve">
+    <value>Подключено. Нажмите кнопку, чтобы отключить.</value>
+  </data>
+  <data name="SimpleStageWorking" xml:space="preserve">
+    <value>Работаю…</value>
+  </data>
+  <data name="SimpleStageChecking" xml:space="preserve">
+    <value>Ищу рабочий сервер…</value>
+  </data>
+  <data name="SimpleStageUpdating" xml:space="preserve">
+    <value>Обновляю подписку…</value>
+  </data>
+  <data name="SimpleStagePinging" xml:space="preserve">
+    <value>Проверяю пинг серверов…</value>
+  </data>
+  <data name="SimpleStageConnecting" xml:space="preserve">
+    <value>Подключаюсь к самому быстрому…</value>
+  </data>
+  <data name="SimpleServerTitle" xml:space="preserve">
+    <value>Сервер</value>
+  </data>
+  <data name="SimpleNoServer" xml:space="preserve">
+    <value>Сервер пока не выбран</value>
+  </data>
+  <data name="SimpleDelayValue" xml:space="preserve">
+    <value>Пинг: {0} мс</value>
+  </data>
+  <data name="SimpleRegionTitle" xml:space="preserve">
+    <value>Регион</value>
+  </data>
+  <data name="SimpleRegionAuto" xml:space="preserve">
+    <value>Авто (не Россия)</value>
+  </data>
+  <data name="SimpleRegionOther" xml:space="preserve">
+    <value>Другие</value>
+  </data>
+  <data name="SimpleRegionRu" xml:space="preserve">
+    <value>Россия</value>
+  </data>
+  <data name="SimpleQualityPrefix" xml:space="preserve">
+    <value>Соединение: {0}</value>
+  </data>
+  <data name="SimpleQualityExcellent" xml:space="preserve">
+    <value>отличное</value>
+  </data>
+  <data name="SimpleQualityGood" xml:space="preserve">
+    <value>хорошее</value>
+  </data>
+  <data name="SimpleQualityMedium" xml:space="preserve">
+    <value>среднее</value>
+  </data>
+  <data name="SimpleQualityPoor" xml:space="preserve">
+    <value>плохое</value>
+  </data>
+  <data name="SimpleQualityNone" xml:space="preserve">
+    <value>нет подключения</value>
+  </data>
+  <data name="SimpleLogFound" xml:space="preserve">
+    <value>Нашёл рабочий: {0}</value>
+  </data>
+  <data name="SimpleLogNoWorking" xml:space="preserve">
+    <value>Рабочих пока нет, обновляю напрямую…</value>
+  </data>
+  <data name="SimpleLogUpdateFailed" xml:space="preserve">
+    <value>Подписка ничего не вернула</value>
+  </data>
+  <data name="SimpleLogUpdated" xml:space="preserve">
+    <value>Подписка обновлена, серверов: {0}</value>
+  </data>
+  <data name="SimpleLogPinging" xml:space="preserve">
+    <value>Проверяю пинг: {0} серверов…</value>
+  </data>
+  <data name="SimpleLogFirstRun" xml:space="preserve">
+    <value>Первый запуск: проверяю все серверы, это займёт несколько минут…</value>
+  </data>
+  <data name="SimpleLogTopFailed" xml:space="preserve">
+    <value>Сохранённые серверы не отвечают, запускаю полную проверку…</value>
+  </data>
+  <data name="SimpleLogNoServerRegion" xml:space="preserve">
+    <value>Нет рабочего сервера в этом регионе</value>
+  </data>
+  <data name="SimpleLogConnecting" xml:space="preserve">
+    <value>Подключаю: {0} ({1} мс)…</value>
+  </data>
+  <data name="SimpleLogConnected" xml:space="preserve">
+    <value>Подключено. Всё готово.</value>
+  </data>
+  <data name="SimpleLogConnectedUnverified" xml:space="preserve">
+    <value>Запущено. Проверьте сайты при желании.</value>
+  </data>
+  <data name="SimpleErrorUpdateFailed" xml:space="preserve">
+    <value>Не удалось обновить подписку, нет рабочих серверов</value>
+  </data>
+  <data name="SimpleErrorNoServers" xml:space="preserve">
+    <value>Не найдено рабочих серверов</value>
+  </data>
+  <data name="SimpleErrorRegionUnavailable" xml:space="preserve">
+    <value>Этот регион сейчас недоступен</value>
+  </data>
+  <data name="SimpleErrorGeneric" xml:space="preserve">
+    <value>Что-то пошло не так, попробуйте ещё раз</value>
+  </data>
+  <data name="SimpleErrorNoSubscriptions" xml:space="preserve">
+    <value>Нет настроенных подписок</value>
+  </data>
+  <data name="SimpleExitToFull" xml:space="preserve">
+    <value>Расширенный режим (все настройки)</value>
+  </data>
 </root>

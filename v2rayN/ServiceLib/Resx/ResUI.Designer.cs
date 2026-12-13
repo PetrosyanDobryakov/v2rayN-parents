@@ -5840,5 +5840,205 @@ namespace ServiceLib.Resx {
                 return ResourceManager.GetString("XdriveService", resourceCulture);
             }
         }
+        public static string SimpleModeTitle {
+            get {
+                return ResourceManager.GetString("SimpleModeTitle", resourceCulture);
+            }
+        }
+        public static string SimpleConnect {
+            get {
+                return ResourceManager.GetString("SimpleConnect", resourceCulture);
+            }
+        }
+        public static string SimpleDisconnect {
+            get {
+                return ResourceManager.GetString("SimpleDisconnect", resourceCulture);
+            }
+        }
+        public static string SimpleTapToConnect {
+            get {
+                return ResourceManager.GetString("SimpleTapToConnect", resourceCulture);
+            }
+        }
+        public static string SimpleTapToDisconnect {
+            get {
+                return ResourceManager.GetString("SimpleTapToDisconnect", resourceCulture);
+            }
+        }
+        public static string SimpleStageWorking {
+            get {
+                return ResourceManager.GetString("SimpleStageWorking", resourceCulture);
+            }
+        }
+        public static string SimpleStageChecking {
+            get {
+                return ResourceManager.GetString("SimpleStageChecking", resourceCulture);
+            }
+        }
+        public static string SimpleStageUpdating {
+            get {
+                return ResourceManager.GetString("SimpleStageUpdating", resourceCulture);
+            }
+        }
+        public static string SimpleStagePinging {
+            get {
+                return ResourceManager.GetString("SimpleStagePinging", resourceCulture);
+            }
+        }
+        public static string SimpleStageConnecting {
+            get {
+                return ResourceManager.GetString("SimpleStageConnecting", resourceCulture);
+            }
+        }
+        public static string SimpleServerTitle {
+            get {
+                return ResourceManager.GetString("SimpleServerTitle", resourceCulture);
+            }
+        }
+        public static string SimpleNoServer {
+            get {
+                return ResourceManager.GetString("SimpleNoServer", resourceCulture);
+            }
+        }
+        public static string SimpleDelayValue {
+            get {
+                return ResourceManager.GetString("SimpleDelayValue", resourceCulture);
+            }
+        }
+        public static string SimpleRegionTitle {
+            get {
+                return ResourceManager.GetString("SimpleRegionTitle", resourceCulture);
+            }
+        }
+        public static string SimpleRegionAuto {
+            get {
+                return ResourceManager.GetString("SimpleRegionAuto", resourceCulture);
+            }
+        }
+        public static string SimpleRegionOther {
+            get {
+                return ResourceManager.GetString("SimpleRegionOther", resourceCulture);
+            }
+        }
+        public static string SimpleRegionRu {
+            get {
+                return ResourceManager.GetString("SimpleRegionRu", resourceCulture);
+            }
+        }
+        public static string SimpleQualityPrefix {
+            get {
+                return ResourceManager.GetString("SimpleQualityPrefix", resourceCulture);
+            }
+        }
+        public static string SimpleQualityExcellent {
+            get {
+                return ResourceManager.GetString("SimpleQualityExcellent", resourceCulture);
+            }
+        }
+        public static string SimpleQualityGood {
+            get {
+                return ResourceManager.GetString("SimpleQualityGood", resourceCulture);
+            }
+        }
+        public static string SimpleQualityMedium {
+            get {
+                return ResourceManager.GetString("SimpleQualityMedium", resourceCulture);
+            }
+        }
+        public static string SimpleQualityPoor {
+            get {
+                return ResourceManager.GetString("SimpleQualityPoor", resourceCulture);
+            }
+        }
+        public static string SimpleQualityNone {
+            get {
+                return ResourceManager.GetString("SimpleQualityNone", resourceCulture);
+            }
+        }
+        public static string SimpleLogFound {
+            get {
+                return ResourceManager.GetString("SimpleLogFound", resourceCulture);
+            }
+        }
+        public static string SimpleLogNoWorking {
+            get {
+                return ResourceManager.GetString("SimpleLogNoWorking", resourceCulture);
+            }
+        }
+        public static string SimpleLogUpdateFailed {
+            get {
+                return ResourceManager.GetString("SimpleLogUpdateFailed", resourceCulture);
+            }
+        }
+        public static string SimpleLogUpdated {
+            get {
+                return ResourceManager.GetString("SimpleLogUpdated", resourceCulture);
+            }
+        }
+        public static string SimpleLogPinging {
+            get {
+                return ResourceManager.GetString("SimpleLogPinging", resourceCulture);
+            }
+        }
+        public static string SimpleLogFirstRun {
+            get {
+                return ResourceManager.GetString("SimpleLogFirstRun", resourceCulture);
+            }
+        }
+        public static string SimpleLogTopFailed {
+            get {
+                return ResourceManager.GetString("SimpleLogTopFailed", resourceCulture);
+            }
+        }
+        public static string SimpleLogNoServerRegion {
+            get {
+                return ResourceManager.GetString("SimpleLogNoServerRegion", resourceCulture);
+            }
+        }
+        public static string SimpleLogConnecting {
+            get {
+                return ResourceManager.GetString("SimpleLogConnecting", resourceCulture);
+            }
+        }
+        public static string SimpleLogConnected {
+            get {
+                return ResourceManager.GetString("SimpleLogConnected", resourceCulture);
+            }
+        }
+        public static string SimpleLogConnectedUnverified {
+            get {
+                return ResourceManager.GetString("SimpleLogConnectedUnverified", resourceCulture);
+            }
+        }
+        public static string SimpleErrorUpdateFailed {
+            get {
+                return ResourceManager.GetString("SimpleErrorUpdateFailed", resourceCulture);
+            }
+        }
+        public static string SimpleErrorNoServers {
+            get {
+                return ResourceManager.GetString("SimpleErrorNoServers", resourceCulture);
+            }
+        }
+        public static string SimpleErrorRegionUnavailable {
+            get {
+                return ResourceManager.GetString("SimpleErrorRegionUnavailable", resourceCulture);
+            }
+        }
+        public static string SimpleErrorGeneric {
+            get {
+                return ResourceManager.GetString("SimpleErrorGeneric", resourceCulture);
+            }
+        }
+        public static string SimpleErrorNoSubscriptions {
+            get {
+                return ResourceManager.GetString("SimpleErrorNoSubscriptions", resourceCulture);
+            }
+        }
+        public static string SimpleExitToFull {
+            get {
+                return ResourceManager.GetString("SimpleExitToFull", resourceCulture);
+            }
+        }
     }
 }

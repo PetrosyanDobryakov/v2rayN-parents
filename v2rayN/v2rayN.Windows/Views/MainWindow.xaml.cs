@@ -12,6 +12,7 @@ public partial class MainWindow
     private readonly SingleReplaceableDisposable _layoutBindingsDisposable = new();
     private CheckUpdateView? _checkUpdateView;
     private BackupAndRestoreView? _backupAndRestoreView;
+    private SimpleWindow? _simpleWindow;
 
     public MainWindow()
     {
@@ -76,6 +77,8 @@ public partial class MainWindow
             this.BindCommand(ViewModel, vm => vm.RegionalPresetIranCmd, v => v.menuRegionalPresetsIran).DisposeWith(disposables);
 
             this.BindCommand(ViewModel, vm => vm.ReloadCmd, v => v.menuReload).DisposeWith(disposables);
+            this.BindCommand(ViewModel, vm => vm.ToggleSimpleModeCmd, v => v.menuSimpleMode).DisposeWith(disposables);
+            ViewModel.SimpleModeOpened += OnSimpleModeOpened;
             this.OneWayBind(ViewModel, vm => vm.BlReloadEnabled, v => v.menuReload.IsEnabled).DisposeWith(disposables);
 
             this.OneWayBind(ViewModel, vm => vm.BlNewUpdate, v => v.btnNewUpdate.Visibility).DisposeWith(disposables);
@@ -141,6 +144,11 @@ public partial class MainWindow
              .ObserveOn(RxSchedulers.MainThreadScheduler)
              .Subscribe(Shutdown)
              .DisposeWith(disposables);
+
+            if (_config.UiItem.SimpleMode)
+            {
+                RxSchedulers.MainThreadScheduler.Schedule(async () => await ViewModel.ToggleSimpleModeCmd.Execute());
+            }
         });
 
         Title = $"{Utils.GetVersion()} - {(Utils.IsAdministrator() ? ResUI.RunAsAdmin : ResUI.NotRunAsAdmin)}";
@@ -159,6 +167,29 @@ public partial class MainWindow
     }
 
     #region Event
+
+    private void OnSimpleModeOpened(object? sender, EventArgs e)
+    {
+        OpenSimpleWindow();
+    }
+
+    private void OpenSimpleWindow()
+    {
+        if (_simpleWindow != null)
+        {
+            _simpleWindow.Activate();
+            return;
+        }
+        var win = new SimpleWindow { ViewModel = ViewModel.SimpleModeViewModel, Owner = this };
+        win.Closed += (_, _) =>
+        {
+            _simpleWindow = null;
+            ShowHideWindow(true);
+        };
+        _simpleWindow = win;
+        ShowHideWindow(false);
+        win.Show();
+    }
 
     private void OnProgramStarted(object state, bool timeout)
     {

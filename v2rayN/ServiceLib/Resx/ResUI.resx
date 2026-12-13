@@ -2046,4 +2046,124 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   <data name="MsgRemoveInsecureServerResult" xml:space="preserve">
     <value>{0} insecure configs have been removed</value>
   </data>
+  <data name="SimpleModeTitle" xml:space="preserve">
+    <value>Simple mode</value>
+  </data>
+  <data name="SimpleConnect" xml:space="preserve">
+    <value>Connect</value>
+  </data>
+  <data name="SimpleDisconnect" xml:space="preserve">
+    <value>Disconnect</value>
+  </data>
+  <data name="SimpleTapToConnect" xml:space="preserve">
+    <value>Tap the button to connect</value>
+  </data>
+  <data name="SimpleTapToDisconnect" xml:space="preserve">
+    <value>Connected. Tap the button to disconnect.</value>
+  </data>
+  <data name="SimpleStageWorking" xml:space="preserve">
+    <value>Working…</value>
+  </data>
+  <data name="SimpleStageChecking" xml:space="preserve">
+    <value>Looking for a working server…</value>
+  </data>
+  <data name="SimpleStageUpdating" xml:space="preserve">
+    <value>Updating subscription…</value>
+  </data>
+  <data name="SimpleStagePinging" xml:space="preserve">
+    <value>Pinging servers…</value>
+  </data>
+  <data name="SimpleStageConnecting" xml:space="preserve">
+    <value>Connecting to the fastest server…</value>
+  </data>
+  <data name="SimpleServerTitle" xml:space="preserve">
+    <value>Server</value>
+  </data>
+  <data name="SimpleNoServer" xml:space="preserve">
+    <value>No server selected yet</value>
+  </data>
+  <data name="SimpleDelayValue" xml:space="preserve">
+    <value>Ping: {0} ms</value>
+  </data>
+  <data name="SimpleRegionTitle" xml:space="preserve">
+    <value>Region</value>
+  </data>
+  <data name="SimpleRegionAuto" xml:space="preserve">
+    <value>Auto (not Russia)</value>
+  </data>
+  <data name="SimpleRegionOther" xml:space="preserve">
+    <value>Other</value>
+  </data>
+  <data name="SimpleRegionRu" xml:space="preserve">
+    <value>Russia</value>
+  </data>
+  <data name="SimpleQualityPrefix" xml:space="preserve">
+    <value>Connection: {0}</value>
+  </data>
+  <data name="SimpleQualityExcellent" xml:space="preserve">
+    <value>excellent</value>
+  </data>
+  <data name="SimpleQualityGood" xml:space="preserve">
+    <value>good</value>
+  </data>
+  <data name="SimpleQualityMedium" xml:space="preserve">
+    <value>average</value>
+  </data>
+  <data name="SimpleQualityPoor" xml:space="preserve">
+    <value>poor</value>
+  </data>
+  <data name="SimpleQualityNone" xml:space="preserve">
+    <value>no connection</value>
+  </data>
+  <data name="SimpleLogFound" xml:space="preserve">
+    <value>Found working: {0}</value>
+  </data>
+  <data name="SimpleLogNoWorking" xml:space="preserve">
+    <value>No known working server, updating directly…</value>
+  </data>
+  <data name="SimpleLogUpdateFailed" xml:space="preserve">
+    <value>Subscription update returned nothing</value>
+  </data>
+  <data name="SimpleLogUpdated" xml:space="preserve">
+    <value>Subscription updated, servers: {0}</value>
+  </data>
+  <data name="SimpleLogPinging" xml:space="preserve">
+    <value>Pinging {0} servers…</value>
+  </data>
+  <data name="SimpleLogFirstRun" xml:space="preserve">
+    <value>First run: testing all servers, this takes a few minutes…</value>
+  </data>
+  <data name="SimpleLogTopFailed" xml:space="preserve">
+    <value>Saved servers are down, running full check…</value>
+  </data>
+  <data name="SimpleLogNoServerRegion" xml:space="preserve">
+    <value>No working server in this region</value>
+  </data>
+  <data name="SimpleLogConnecting" xml:space="preserve">
+    <value>Connecting: {0} ({1} ms)…</value>
+  </data>
+  <data name="SimpleLogConnected" xml:space="preserve">
+    <value>Connected. All set.</value>
+  </data>
+  <data name="SimpleLogConnectedUnverified" xml:space="preserve">
+    <value>Started. Check websites if needed.</value>
+  </data>
+  <data name="SimpleErrorUpdateFailed" xml:space="preserve">
+    <value>Could not update the subscription, no working servers</value>
+  </data>
+  <data name="SimpleErrorNoServers" xml:space="preserve">
+    <value>No working servers found</value>
+  </data>
+  <data name="SimpleErrorRegionUnavailable" xml:space="preserve">
+    <value>This region is unavailable right now</value>
+  </data>
+  <data name="SimpleErrorGeneric" xml:space="preserve">
+    <value>Something went wrong, try again</value>
+  </data>
+  <data name="SimpleErrorNoSubscriptions" xml:space="preserve">
+    <value>No subscriptions configured</value>
+  </data>
+  <data name="SimpleExitToFull" xml:space="preserve">
+    <value>Advanced mode (full settings)</value>
+  </data>
 </root>

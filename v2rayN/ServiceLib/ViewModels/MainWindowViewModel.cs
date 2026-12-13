@@ -70,6 +70,12 @@ public partial class MainWindowViewModel : MyReactiveObject
 
     public ReactiveCommand<RxVoid, RxVoid> ReloadCmd { get; }
 
+    public ReactiveCommand<RxVoid, RxVoid> ToggleSimpleModeCmd { get; }
+
+    public SimpleModeViewModel SimpleModeViewModel { get; }
+
+    public event EventHandler? SimpleModeOpened;
+
     [Reactive]
     public partial bool BlReloadEnabled { get; set; }
 
@@ -197,6 +203,14 @@ public partial class MainWindowViewModel : MyReactiveObject
         SubGroupUpdateViaProxyCmd = ReactiveCommand.CreateFromTask(async () =>
         {
             await UpdateSubscriptionProcess(_config.SubIndexId, true);
+        });
+
+        SimpleModeViewModel = new SimpleModeViewModel(_config, this);
+        ToggleSimpleModeCmd = ReactiveCommand.CreateFromTask(async () =>
+        {
+            _config.UiItem.SimpleMode = true;
+            await ConfigTextHandler.SaveConfig();
+            SimpleModeOpened?.Invoke(this, EventArgs.Empty);
         });
 
         //Setting

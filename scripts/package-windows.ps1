@@ -4,6 +4,7 @@ param(
     [string]$Arch = 'all',
     [ValidateSet('all', 'wpf', 'desktop')]
     [string]$Flavor = 'all',
+    [string]$ProductSuffix = '',
     [string]$Version,
     [string]$WixVersion = '7.0.1',
     [string]$Output = 'dist',
@@ -258,7 +259,16 @@ $ids = @{
     'desktop/x64' = @('dd0b21a7-0693-5335-b12f-55ef351a0542','0bd4562d-0d96-5c9d-a085-15853e1091f7')
     'desktop/arm64' = @('38a74eff-9918-589e-a4f2-003e27d92daa','5d4e095c-5b69-581d-a503-51f39944648a')
 }
-foreach ($entry in $ids.GetEnumerator()) {
+$parentsIds = @{
+    'wpf/x86' = @('7e9fc218-729a-483b-a8ee-149f8f4f795e','b297091e-1ebc-4578-9040-c8afb14e8c63')
+    'wpf/x64' = @('f9b97128-9c10-489e-aa67-04f155605435','3940d105-f25b-4331-8c00-7689e157d306')
+    'wpf/arm64' = @('f06b5213-8041-4e72-aaef-a5279542809c','c99c2679-a37d-4cae-a857-d89045e8e175')
+    'desktop/x86' = @('6ac1872e-8caa-464e-bbac-a815d37bf6a0','f0e69767-a22f-4755-b8be-4d71e6f72648')
+    'desktop/x64' = @('e62bfe29-8e83-4595-8ae9-f21acad8fdf3','6c5f3810-f733-49f2-91b4-e1fe0a7da90b')
+    'desktop/arm64' = @('3518e796-0b69-417e-a079-e01eddef608e','9559e123-0893-49b8-bc82-5bf2c8b71f1e')
+}
+$activeIds = if ($ProductSuffix) { $parentsIds } else { $ids }
+foreach ($entry in @($ids.GetEnumerator()) + @($parentsIds.GetEnumerator())) {
     if ($entry.Value.Count -ne 2) { throw "Expected MSI and Bundle UpgradeCode GUIDs for $($entry.Key)" }
     foreach ($upgradeCode in $entry.Value) {
         try {
@@ -579,10 +589,11 @@ try {
             $graph = Build-MsiFileGraph $out
             Write-Host "MSI files: $($graph.Count) (all files are upgradeable)"
             $flavorLabel = if ($flavor -eq 'wpf') { 'WPF' } else { 'Desktop' }
-            $folderName = if ($flavor -eq 'wpf') { 'v2rayN' } else { 'v2rayN Desktop' }
-            $regKey = "Software\v2rayN\Installer\$flavor\$arch"
-            $msiGuid = $ids["$flavor/$arch"][0]
-            $bundleGuid = $ids["$flavor/$arch"][1]
+            $nameSuffix = if ($ProductSuffix) { " $ProductSuffix" } else { '' }
+            $folderName = if ($flavor -eq 'wpf') { "v2rayN$nameSuffix" } else { "v2rayN Desktop$nameSuffix" }
+            $regKey = "Software\v2rayN\Installer\$flavor\$arch$nameSuffix"
+            $msiGuid = $activeIds["$flavor/$arch"][0]
+            $bundleGuid = $activeIds["$flavor/$arch"][1]
             $iconPath = Join-Path $root $iconSource
             if (-not (Test-Path $iconPath)) { throw "Missing icon: $iconPath" }
             $logo = Join-Path $work "$flavor-$arch-logo.png"
@@ -591,9 +602,9 @@ try {
             $iconBitmap = $iconObject.ToBitmap()
             try { $iconBitmap.Save($logo, [System.Drawing.Imaging.ImageFormat]::Png) }
             finally { $iconBitmap.Dispose(); $iconObject.Dispose() }
-            $shortcutName = if ($flavor -eq 'wpf') { 'v2rayN' } else { 'v2rayN Desktop' }
+            $shortcutName = if ($flavor -eq 'wpf') { "v2rayN$nameSuffix" } else { "v2rayN Desktop$nameSuffix" }
             $templateVars = @{
-                'NAME' = Escape-Xml "v2rayN $flavorLabel ($arch)"
+                'NAME' = Escape-Xml "v2rayN$nameSuffix $flavorLabel ($arch)"
                 'SHORTCUT_NAME' = Escape-Xml $shortcutName
                 'VERSION' = Escape-Xml $Version
                 'MSIGUID' = Escape-Xml $msiGuid
@@ -729,7 +740,8 @@ try {
             [System.IO.File]::WriteAllText($bundleSource, $bundleText, [System.Text.UTF8Encoding]::new($false))
             $archSuffix = @{ x64='64'; x86='86'; arm64='arm64' }[$arch]
             $desktopSuffix = if ($flavor -eq 'desktop') { '-desktop' } else { '' }
-            $fileName = "v2rayN-windows-$archSuffix$desktopSuffix.exe"
+            $exeSuffix = if ($ProductSuffix) { '-' + $ProductSuffix.ToLowerInvariant() } else { '' }
+            $fileName = "v2rayN-windows-$archSuffix$desktopSuffix$exeSuffix.exe"
             $setup = Join-Path $dist $fileName
             $script:Stage = "Building $flavor $arch native EXE installer"
             Run $wix @('build',$bundleSource,'-arch',$map.Wix,'-ext','WixToolset.Util.wixext','-ext','WixToolset.BootstrapperApplications.wixext','-o',$setup)

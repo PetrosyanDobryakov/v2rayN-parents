@@ -27,6 +27,7 @@ public class SimpleViewLocator : IViewLocator
         Register<ProfilesViewModel, ProfilesView>();
         Register<RoutingRuleDetailsViewModel, RoutingRuleDetailsWindow>();
         Register<RoutingRuleSettingViewModel, RoutingRuleSettingWindow>();
+        Register<SimpleModeViewModel, SimpleWindow>();
         Register<RoutingSettingViewModel, RoutingSettingWindow>();
         Register<StatusBarViewModel, StatusBarView>();
         Register<SubEditViewModel, SubEditWindow>();

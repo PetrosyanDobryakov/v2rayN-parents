@@ -101,6 +101,11 @@ public class UIItem
     public List<WindowSizeItem> WindowSizeItem { get; set; }
     public bool HideColumnIpInfo { get; set; }
     public int? FrozenColumnCount { get; set; }
+
+    public bool SimpleMode { get; set; }
+    public string SimpleRegion { get; set; } = "AUTO";
+    public string? SimpleTopRemarks { get; set; }
+    public long SimpleTopTime { get; set; }
 }
 
 [Obsolete("Use RoutingBasicItem instead.")]
