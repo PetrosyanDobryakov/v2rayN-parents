@@ -145,7 +145,7 @@ public static class ConfigTextHandler
                 : sysLang.Equals("ru", StringComparison.CurrentCultureIgnoreCase)
                     ? "ru"
                     : Global.Languages[2];
-            await SaveConfig();
+            _ = SaveConfig();
         }
         else if (!config.UiItem.SimpleLangMigrated
             && config.UiItem.CurrentLanguage == "en"
@@ -154,12 +154,12 @@ public static class ConfigTextHandler
             // One-time migration for existing installs: the old default was English.
             config.UiItem.CurrentLanguage = "ru";
             config.UiItem.SimpleLangMigrated = true;
-            await SaveConfig();
+            _ = SaveConfig();
         }
         else if (!config.UiItem.SimpleLangMigrated)
         {
             config.UiItem.SimpleLangMigrated = true;
-            await SaveConfig();
+            _ = SaveConfig();
         }
 
         config.SimpleDNSItem ??= ConfigDbHandler.InitBuiltinSimpleDNS();
