@@ -8,13 +8,8 @@ public partial class SimpleWindow
     {
         InitializeComponent();
 
-        cmbRegion.SelectionChanged += async (_, _) =>
-        {
-            if (ViewModel != null && cmbRegion.SelectedItem is string region && region != ViewModel.Region)
-            {
-                await ViewModel.SetRegionAsync(region);
-            }
-        };
+        chkTun.Checked += async (_, _) => await SafeSetTunAsync(true);
+        chkTun.Unchecked += async (_, _) => await SafeSetTunAsync(false);
 
         this.WhenActivated(disposables =>
         {
@@ -22,18 +17,15 @@ public partial class SimpleWindow
             this.OneWayBind(ViewModel, vm => vm.QualityText, v => v.txtQuality.Text).DisposeWith(disposables);
             this.OneWayBind(ViewModel, vm => vm.SelectedRemark, v => v.txtServer.Text).DisposeWith(disposables);
             this.OneWayBind(ViewModel, vm => vm.DelayText, v => v.txtDelay.Text).DisposeWith(disposables);
-            this.OneWayBind(ViewModel, vm => vm.AvailableRegions, v => v.cmbRegion.ItemsSource).DisposeWith(disposables);
+            this.OneWayBind(ViewModel, vm => vm.RegionOptions, v => v.cmbRegion.ItemsSource).DisposeWith(disposables);
+            this.Bind(ViewModel, vm => vm.Region, v => v.cmbRegion.SelectedValue).DisposeWith(disposables);
+            this.OneWayBind(ViewModel, vm => vm.TunEnabled, v => v.chkTun.IsChecked).DisposeWith(disposables);
             this.OneWayBind(ViewModel, vm => vm.LogLines, v => v.lstLog.ItemsSource).DisposeWith(disposables);
             this.OneWayBind(ViewModel, vm => vm.ErrorText, v => v.txtError.Text).DisposeWith(disposables);
 
             this.BindCommand(ViewModel, vm => vm.ToggleConnectCmd, v => v.btnConnect).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.ExitSimpleModeCmd, v => v.btnBack).DisposeWith(disposables);
             ViewModel.ExitSimpleModeCmd.Subscribe(_ => Close()).DisposeWith(disposables);
-
-            ViewModel.WhenAnyValue(v => v.Region)
-                .ObserveOn(RxSchedulers.MainThreadScheduler)
-                .Subscribe(r => cmbRegion.SelectedItem = r)
-                .DisposeWith(disposables);
 
             ViewModel.WhenAnyValue(v => v.IsBusy, v => v.IsRunning, (busy, running) => (busy, running))
                 .ObserveOn(RxSchedulers.MainThreadScheduler)
@@ -48,5 +40,20 @@ public partial class SimpleWindow
                         : (t.running ? Brushes.ForestGreen : Brushes.Gray);
                 }).DisposeWith(disposables);
         });
+    }
+
+    private async Task SafeSetTunAsync(bool enabled)
+    {
+        if (ViewModel == null || ViewModel.TunEnabled == enabled)
+        {
+            return;
+        }
+        try
+        {
+            await ViewModel.SetTunEnabledAsync(enabled);
+        }
+        catch
+        {
+        }
     }
 }

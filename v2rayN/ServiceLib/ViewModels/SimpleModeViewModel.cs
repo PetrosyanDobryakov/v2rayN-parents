@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using ServiceLib.Common;
 using ServiceLib.Handler;
 using ServiceLib.Handler.Data;
+using ServiceLib.Handler.SysProxy;
 using ServiceLib.Manager;
 using ServiceLib.Models;
 using ServiceLib.Models.Entities;
@@ -12,8 +13,8 @@ namespace ServiceLib.ViewModels;
 /// <summary>
 /// One-tap auto-connect for the simple mode (parents):
 /// fast path re-tests the saved top-25, otherwise full chain
-/// (subscription update, built-in real-delay test of all servers,
-/// built-in sort, pick fastest non-Russian server, connect).
+/// (cores check, subscription update, built-in real-delay test of all servers,
+/// built-in sort, pick fastest non-Russian server, set system proxy, connect).
 /// </summary>
 public partial class SimpleModeViewModel : MyReactiveObject
 {
@@ -22,7 +23,6 @@ public partial class SimpleModeViewModel : MyReactiveObject
     private const long StaleFullMs = 7L * 24 * 3600 * 1000;
     private static readonly TimeSpan FastPingBudget = TimeSpan.FromMinutes(5);
     private static readonly TimeSpan FullPingBudget = TimeSpan.FromMinutes(20);
-    private static readonly TimeSpan PollInterval = TimeSpan.FromSeconds(2);
 
     private readonly Config _config;
     private readonly MainWindowViewModel _mainVm;
@@ -52,7 +52,12 @@ public partial class SimpleModeViewModel : MyReactiveObject
     public partial string Region { get; set; }
 
     [Reactive]
-    public partial List<string> AvailableRegions { get; set; }
+    public partial List<RegionOption> RegionOptions { get; set; }
+
+    [Reactive]
+    public partial bool TunEnabled { get; set; }
+
+    public sealed record RegionOption(string Code, string Label);
 
     [Reactive]
     public partial string? ErrorText { get; set; }
@@ -71,7 +76,8 @@ public partial class SimpleModeViewModel : MyReactiveObject
         SelectedRemark = string.Empty;
         DelayText = string.Empty;
         Region = config.UiItem.SimpleRegion ?? SimpleModeSelector.RegionAuto;
-        AvailableRegions = [SimpleModeSelector.RegionAuto];
+        RegionOptions = [new RegionOption(SimpleModeSelector.RegionAuto, ResUI.SimpleRegionAuto)];
+        TunEnabled = config.TunModeItem.EnableTun;
         QualityText = FormatQuality(0, false);
         _connected = (int)AppManager.Instance.RunningCoreType != 0;
         ToggleConnectCmd = ReactiveCommand.CreateFromTask(async () =>
@@ -179,7 +185,11 @@ public partial class SimpleModeViewModel : MyReactiveObject
                 PushLog(ResUI.SimpleLogFirstRun);
             }
 
-            // 2. Refresh subscriptions (proxy when connected, direct fallback inside handler retry).
+            // 2. Cores and geo files: check at most once a day, update when available.
+            StatusText = ResUI.SimpleStageUpdating;
+            await EnsureCoresUpdatedAsync(_cts.Token);
+
+            // 3. Refresh subscriptions (proxy when connected, direct fallback on retry).
             StatusText = ResUI.SimpleStageUpdating;
             var subIds = await EnabledSubscriptionIdsAsync();
             if (subIds.Count == 0)
@@ -199,7 +209,7 @@ public partial class SimpleModeViewModel : MyReactiveObject
                 return;
             }
 
-            // 3. Built-in real-delay test for ALL servers, then built-in sort, then save the new top.
+            // 4. Built-in real-delay test for ALL servers, then built-in sort, then save the new top.
             StatusText = ResUI.SimpleStagePinging;
             var allProfiles = await AllProfilesAsync();
             if (allProfiles.Count > 0)
@@ -220,7 +230,7 @@ public partial class SimpleModeViewModel : MyReactiveObject
                 snapshots = await ReadSnapshotsAsync();
             }
 
-            // 4. Pick the fastest server in the chosen region (RU never in AUTO).
+            // 5. Pick the fastest server in the chosen region (RU never in AUTO).
             var best = SimpleModeSelector.PickBest(snapshots, Region);
             if (best is null)
             {
@@ -276,6 +286,28 @@ public partial class SimpleModeViewModel : MyReactiveObject
         await _mainVm.Reload();
         await Task.Delay(2500);
 
+        // The simple mode always works with the system proxy on, like a regular VPN.
+        try
+        {
+            _config.SystemProxyItem.SysProxyType = ESysProxyType.ForcedChange;
+            if (!await SysProxyHandler.UpdateSysProxy(_config, false))
+            {
+                throw new InvalidOperationException("UpdateSysProxy failed");
+            }
+            await ConfigTextHandler.SaveConfig();
+            PushLog(ResUI.SimpleLogProxySet);
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            PushLog(ex.Message);
+            Fail(ResUI.SimpleErrorProxy);
+            return;
+        }
+
         var fresh = (await ReadSnapshotsAsync()).FirstOrDefault(s => s.IndexId == best.IndexId);
         var ok = _config.IndexId == best.IndexId && fresh is { DelayMillis: > 0 };
         _connected = ok;
@@ -323,6 +355,119 @@ public partial class SimpleModeViewModel : MyReactiveObject
             AutoRemoveInvalidAfterTest = false,
             AutoSortAfterTest = false,
         });
+    }
+
+    /// <summary>
+    /// Checks core and geo updates at most once a day and applies them.
+    /// Never blocks connecting: any failure is logged and ignored.
+    /// </summary>
+    private async Task EnsureCoresUpdatedAsync(CancellationToken ct)
+    {
+        const long dayMs = 24L * 3600 * 1000;
+        if (DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - _config.UiItem.SimpleCoresTime < dayMs)
+        {
+            return;
+        }
+        PushLog(ResUI.SimpleLogCheckingCores);
+        _config.UiItem.SimpleCoresTime = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        await ConfigTextHandler.SaveConfig();
+        try
+        {
+            using var downloadService = await DownloadService.CreateDownloadServiceWithCheck(_connected);
+            foreach (var type in new[] { ECoreType.Xray, ECoreType.sing_box, ECoreType.mihomo })
+            {
+                ct.ThrowIfCancellationRequested();
+                string? downloaded = null;
+                var svc = new UpdateService(downloadService, _config, (ok, msg) =>
+                {
+                    if (ok && File.Exists(msg))
+                    {
+                        downloaded = msg;
+                    }
+                    else
+                    {
+                        RxSchedulers.MainThreadScheduler.Schedule(() => PushLog(msg));
+                    }
+                    return Task.CompletedTask;
+                });
+                try
+                {
+                    await svc.CheckUpdateCore(type, false, ct);
+                }
+                catch (Exception ex)
+                {
+                    PushLog(ex.Message);
+                    continue;
+                }
+                if (downloaded is { } file)
+                {
+                    try
+                    {
+                        ReplaceCoreFiles(type.ToString(), file);
+                        PushLog(ResUI.SimpleLogCoresUpdated);
+                    }
+                    catch (Exception ex)
+                    {
+                        PushLog(string.Format(ResUI.SimpleLogCoreUpdateFailed, ex.Message));
+                    }
+                }
+            }
+            try
+            {
+                var geoSvc = new UpdateService(downloadService, _config, (_, msg) =>
+                {
+                    RxSchedulers.MainThreadScheduler.Schedule(() => PushLog(msg));
+                    return Task.CompletedTask;
+                });
+                await geoSvc.UpdateGeoFileAll(ct);
+            }
+            catch (Exception ex)
+            {
+                PushLog(ex.Message);
+            }
+        }
+        catch (Exception ex)
+        {
+            PushLog(ex.Message);
+        }
+    }
+
+    private static void ReplaceCoreFiles(string coreTypeStr, string fileName)
+    {
+        var toPath = Utils.GetBinPath("", coreTypeStr);
+        if (fileName.Contains(".tar.gz"))
+        {
+            FileUtils.DecompressTarFile(fileName, toPath);
+            var dir = new DirectoryInfo(toPath);
+            if (dir.Exists)
+            {
+                foreach (var subDir in dir.GetDirectories())
+                {
+                    FileUtils.CopyDirectory(subDir.FullName, toPath, false, true);
+                    subDir.Delete(true);
+                }
+            }
+        }
+        else if (fileName.Contains(".gz"))
+        {
+            FileUtils.DecompressFile(fileName, toPath, coreTypeStr);
+        }
+        else
+        {
+            FileUtils.ZipExtractToFile(fileName, toPath, "geo");
+        }
+        if (Utils.IsNonWindows())
+        {
+            var coreFile = Path.Combine(toPath, coreTypeStr.ToLowerInvariant());
+            if (File.Exists(coreFile))
+            {
+                _ = Utils.SetLinuxChmod(coreFile);
+            }
+        }
+        if (File.Exists(fileName))
+        {
+            File.Delete(fileName);
+        }
     }
 
     private async Task TestProfilesAsync(List<ProfileItem> items, TimeSpan budget, CancellationToken ct)
@@ -400,7 +545,26 @@ public partial class SimpleModeViewModel : MyReactiveObject
         {
             ordered = [SimpleModeSelector.RegionAuto];
         }
-        AvailableRegions = ordered;
+        RegionOptions = ordered.Select(code => new RegionOption(code, RegionLabel(code))).ToList();
+    }
+
+    private static string RegionLabel(string code) => code switch
+    {
+        SimpleModeSelector.RegionAuto => ResUI.SimpleRegionAuto,
+        SimpleModeSelector.RegionOther => ResUI.SimpleRegionOther,
+        SimpleModeSelector.RegionRU => ResUI.SimpleRegionRu,
+        _ => code,
+    };
+
+    public async Task SetTunEnabledAsync(bool enabled)
+    {
+        TunEnabled = enabled;
+        _config.TunModeItem.EnableTun = enabled;
+        await ConfigTextHandler.SaveConfig();
+        if (_connected)
+        {
+            await _mainVm.Reload();
+        }
     }
 
     private List<string> LoadTopRemarks()

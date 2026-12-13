@@ -106,6 +106,7 @@ public class UIItem
     public string SimpleRegion { get; set; } = "AUTO";
     public string? SimpleTopRemarks { get; set; }
     public long SimpleTopTime { get; set; }
+    public long SimpleCoresTime { get; set; }
 }
 
 [Obsolete("Use RoutingBasicItem instead.")]

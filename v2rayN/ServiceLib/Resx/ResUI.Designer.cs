@@ -6040,5 +6040,35 @@ namespace ServiceLib.Resx {
                 return ResourceManager.GetString("SimpleExitToFull", resourceCulture);
             }
         }
+        public static string SimpleLogCheckingCores {
+            get {
+                return ResourceManager.GetString("SimpleLogCheckingCores", resourceCulture);
+            }
+        }
+        public static string SimpleLogCoresUpdated {
+            get {
+                return ResourceManager.GetString("SimpleLogCoresUpdated", resourceCulture);
+            }
+        }
+        public static string SimpleLogCoreUpdateFailed {
+            get {
+                return ResourceManager.GetString("SimpleLogCoreUpdateFailed", resourceCulture);
+            }
+        }
+        public static string SimpleLogProxySet {
+            get {
+                return ResourceManager.GetString("SimpleLogProxySet", resourceCulture);
+            }
+        }
+        public static string SimpleErrorProxy {
+            get {
+                return ResourceManager.GetString("SimpleErrorProxy", resourceCulture);
+            }
+        }
+        public static string SimpleTunMode {
+            get {
+                return ResourceManager.GetString("SimpleTunMode", resourceCulture);
+            }
+        }
     }
 }

@@ -2166,4 +2166,22 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   <data name="SimpleExitToFull" xml:space="preserve">
     <value>Advanced mode (full settings)</value>
   </data>
+  <data name="SimpleLogCheckingCores" xml:space="preserve">
+    <value>Checking core and geo updates…</value>
+  </data>
+  <data name="SimpleLogCoresUpdated" xml:space="preserve">
+    <value>Cores updated, restarting check…</value>
+  </data>
+  <data name="SimpleLogCoreUpdateFailed" xml:space="preserve">
+    <value>Could not update cores: {0}</value>
+  </data>
+  <data name="SimpleLogProxySet" xml:space="preserve">
+    <value>System proxy enabled</value>
+  </data>
+  <data name="SimpleErrorProxy" xml:space="preserve">
+    <value>Could not enable system proxy</value>
+  </data>
+  <data name="SimpleTunMode" xml:space="preserve">
+    <value>TUN mode</value>
+  </data>
 </root>

@@ -2163,4 +2163,22 @@
   <data name="SimpleExitToFull" xml:space="preserve">
     <value>Расширенный режим (все настройки)</value>
   </data>
+  <data name="SimpleLogCheckingCores" xml:space="preserve">
+    <value>Проверяю обновления ядер и гео-файлов…</value>
+  </data>
+  <data name="SimpleLogCoresUpdated" xml:space="preserve">
+    <value>Ядра обновлены, продолжаю…</value>
+  </data>
+  <data name="SimpleLogCoreUpdateFailed" xml:space="preserve">
+    <value>Не удалось обновить ядра: {0}</value>
+  </data>
+  <data name="SimpleLogProxySet" xml:space="preserve">
+    <value>Системный прокси включён</value>
+  </data>
+  <data name="SimpleErrorProxy" xml:space="preserve">
+    <value>Не удалось включить системный прокси</value>
+  </data>
+  <data name="SimpleTunMode" xml:space="preserve">
+    <value>TUN-режим</value>
+  </data>
 </root>
