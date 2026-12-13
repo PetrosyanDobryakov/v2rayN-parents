@@ -147,7 +147,7 @@ public partial class MainWindow
 
             if (_config.UiItem.SimpleMode)
             {
-                RxSchedulers.MainThreadScheduler.Schedule(async () => await ViewModel.ToggleSimpleModeCmd.Execute());
+                ViewModel.ToggleSimpleModeCmd.Execute().Subscribe();
             }
         });
 
