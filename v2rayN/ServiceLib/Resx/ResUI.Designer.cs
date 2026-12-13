@@ -6070,5 +6070,40 @@ namespace ServiceLib.Resx {
                 return ResourceManager.GetString("SimpleTunMode", resourceCulture);
             }
         }
+        public static string SimpleRoutingTitle {
+            get {
+                return ResourceManager.GetString("SimpleRoutingTitle", resourceCulture);
+            }
+        }
+        public static string SimpleRoutingAuto {
+            get {
+                return ResourceManager.GetString("SimpleRoutingAuto", resourceCulture);
+            }
+        }
+        public static string SimpleRoutingAll {
+            get {
+                return ResourceManager.GetString("SimpleRoutingAll", resourceCulture);
+            }
+        }
+        public static string SimpleRoutingBlocked {
+            get {
+                return ResourceManager.GetString("SimpleRoutingBlocked", resourceCulture);
+            }
+        }
+        public static string SimpleLogRouting {
+            get {
+                return ResourceManager.GetString("SimpleLogRouting", resourceCulture);
+            }
+        }
+        public static string SimpleLogRoutingSetup {
+            get {
+                return ResourceManager.GetString("SimpleLogRoutingSetup", resourceCulture);
+            }
+        }
+        public static string SimpleLogNoRouting {
+            get {
+                return ResourceManager.GetString("SimpleLogNoRouting", resourceCulture);
+            }
+        }
     }
 }

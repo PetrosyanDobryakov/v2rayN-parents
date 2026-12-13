@@ -82,6 +82,19 @@
                                 SelectedValuePath="Code"
                                 Style="{StaticResource DefComboBox}" />
                         </StackPanel>
+                        <StackPanel Margin="0,10,0,0" Orientation="Horizontal">
+                            <TextBlock
+                                VerticalAlignment="Center"
+                                Style="{StaticResource ToolbarTextBlock}"
+                                Text="{x:Static resx:ResUI.SimpleRoutingTitle}" />
+                            <ComboBox
+                                x:Name="cmbRouting"
+                                Width="220"
+                                Margin="8,0,0,0"
+                                DisplayMemberPath="Label"
+                                SelectedValuePath="Code"
+                                Style="{StaticResource DefComboBox}" />
+                        </StackPanel>
                         <CheckBox
                             x:Name="chkTun"
                             Margin="0,10,0,0"

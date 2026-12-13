@@ -2181,4 +2181,25 @@
   <data name="SimpleTunMode" xml:space="preserve">
     <value>TUN-режим</value>
   </data>
+  <data name="SimpleRoutingTitle" xml:space="preserve">
+    <value>Маршрутизация</value>
+  </data>
+  <data name="SimpleRoutingAuto" xml:space="preserve">
+    <value>Всё, кроме России</value>
+  </data>
+  <data name="SimpleRoutingAll" xml:space="preserve">
+    <value>Всё</value>
+  </data>
+  <data name="SimpleRoutingBlocked" xml:space="preserve">
+    <value>Только заблокированные</value>
+  </data>
+  <data name="SimpleLogRouting" xml:space="preserve">
+    <value>Маршрутизация: {0}</value>
+  </data>
+  <data name="SimpleLogRoutingSetup" xml:space="preserve">
+    <value>Устанавливаю российские правила маршрутизации…</value>
+  </data>
+  <data name="SimpleLogNoRouting" xml:space="preserve">
+    <value>Нет российских правил, оставляю текущие</value>
+  </data>
 </root>

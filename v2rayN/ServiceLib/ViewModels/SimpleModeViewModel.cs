@@ -13,8 +13,9 @@ namespace ServiceLib.ViewModels;
 /// <summary>
 /// One-tap auto-connect for the simple mode (parents):
 /// fast path re-tests the saved top-25, otherwise full chain
-/// (cores check, subscription update, built-in real-delay test of all servers,
-/// built-in sort, pick fastest non-Russian server, set system proxy, connect).
+/// (cores, geo and RU routing check, subscription update, built-in
+/// real-delay test of all servers, built-in sort, fastest non-Russian
+/// server + chosen routing preset, system proxy on, connect).
 /// </summary>
 public partial class SimpleModeViewModel : MyReactiveObject
 {
@@ -52,12 +53,18 @@ public partial class SimpleModeViewModel : MyReactiveObject
     public partial string Region { get; set; }
 
     [Reactive]
-    public partial List<RegionOption> RegionOptions { get; set; }
+    public partial List<NamedOption> RegionOptions { get; set; }
+
+    [Reactive]
+    public partial List<NamedOption> AvailableRoutings { get; set; }
+
+    [Reactive]
+    public partial string SimpleRouting { get; set; }
 
     [Reactive]
     public partial bool TunEnabled { get; set; }
 
-    public sealed record RegionOption(string Code, string Label);
+    public sealed record NamedOption(string Code, string Label);
 
     [Reactive]
     public partial string? ErrorText { get; set; }
@@ -76,7 +83,9 @@ public partial class SimpleModeViewModel : MyReactiveObject
         SelectedRemark = string.Empty;
         DelayText = string.Empty;
         Region = config.UiItem.SimpleRegion ?? SimpleModeSelector.RegionAuto;
-        RegionOptions = [new RegionOption(SimpleModeSelector.RegionAuto, ResUI.SimpleRegionAuto)];
+        RegionOptions = [new NamedOption(SimpleModeSelector.RegionAuto, ResUI.SimpleRegionAuto)];
+        SimpleRouting = config.UiItem.SimpleRouting ?? "auto";
+        AvailableRoutings = BuildRoutingOptions();
         TunEnabled = config.TunModeItem.EnableTun;
         QualityText = FormatQuality(0, false);
         _connected = (int)AppManager.Instance.RunningCoreType != 0;
@@ -113,6 +122,25 @@ public partial class SimpleModeViewModel : MyReactiveObject
         _config.UiItem.SimpleRegion = Region;
         await ConfigTextHandler.SaveConfig();
         await RefreshSnapshotAsync();
+    }
+
+    private static List<NamedOption> BuildRoutingOptions() =>
+    [
+        new("auto", ResUI.SimpleRoutingAuto),
+        new("all", ResUI.SimpleRoutingAll),
+        new("blocked", ResUI.SimpleRoutingBlocked),
+    ];
+
+    public async Task SetSimpleRoutingAsync(string code)
+    {
+        code = (code ?? "auto").ToLowerInvariant();
+        if (code != "all" && code != "blocked")
+        {
+            code = "auto";
+        }
+        SimpleRouting = code;
+        _config.UiItem.SimpleRouting = code;
+        await ConfigTextHandler.SaveConfig();
     }
 
     public void Cancel()
@@ -185,9 +213,10 @@ public partial class SimpleModeViewModel : MyReactiveObject
                 PushLog(ResUI.SimpleLogFirstRun);
             }
 
-            // 2. Cores and geo files: check at most once a day, update when available.
+            // 2. Cores, geo files and RU routing rules: check (daily / once) and update when available.
             StatusText = ResUI.SimpleStageUpdating;
             await EnsureCoresUpdatedAsync(_cts.Token);
+            await EnsureRuRoutingAsync(_cts.Token);
 
             // 3. Refresh subscriptions (proxy when connected, direct fallback on retry).
             StatusText = ResUI.SimpleStageUpdating;
@@ -230,7 +259,8 @@ public partial class SimpleModeViewModel : MyReactiveObject
                 snapshots = await ReadSnapshotsAsync();
             }
 
-            // 5. Pick the fastest server in the chosen region (RU never in AUTO).
+            // 5. Pick the fastest server in the chosen region (RU never in AUTO),
+            // then activate the chosen RU routing preset.
             var best = SimpleModeSelector.PickBest(snapshots, Region);
             if (best is null)
             {
@@ -240,6 +270,7 @@ public partial class SimpleModeViewModel : MyReactiveObject
                     : ResUI.SimpleErrorRegionUnavailable);
                 return;
             }
+            await ApplySimpleRoutingAsync(SimpleRouting, _cts.Token);
             await ConnectAndVerifyAsync(best);
         }
         catch (OperationCanceledException)
@@ -287,14 +318,12 @@ public partial class SimpleModeViewModel : MyReactiveObject
         await Task.Delay(2500);
 
         // The simple mode always works with the system proxy on, like a regular VPN.
+        // Going through StatusBarViewModel keeps its labels and the tray icon in sync.
         try
         {
             _config.SystemProxyItem.SysProxyType = ESysProxyType.ForcedChange;
-            if (!await SysProxyHandler.UpdateSysProxy(_config, false))
-            {
-                throw new InvalidOperationException("UpdateSysProxy failed");
-            }
             await ConfigTextHandler.SaveConfig();
+            await StatusBarViewModel.Instance.ChangeSystemProxyAsync(ESysProxyType.ForcedChange, true);
             PushLog(ResUI.SimpleLogProxySet);
         }
         catch (OperationCanceledException)
@@ -342,6 +371,54 @@ public partial class SimpleModeViewModel : MyReactiveObject
             _ => ResUI.SimpleQualityNone,
         };
         return string.Format(ResUI.SimpleQualityPrefix, word);
+    }
+
+    /// <summary>
+    /// Makes sure the runetfreedom RU routing rules exist (imports the Russia
+    /// preset on first run), so they are present right after install.
+    /// </summary>
+    private async Task EnsureRuRoutingAsync(CancellationToken ct)
+    {
+        var items = await ConfigDbQuery.RoutingItems();
+        if (items.Any(r => (r.Remarks ?? string.Empty).StartsWith("RUv1", StringComparison.Ordinal)))
+        {
+            return;
+        }
+        PushLog(ResUI.SimpleLogRoutingSetup);
+        ct.ThrowIfCancellationRequested();
+        await ConfigDbHandler.ApplyRegionalPreset(EPresetType.Russia);
+        await ConfigTextHandler.SaveConfig();
+        await ConfigDbHandler.InitRouting();
+    }
+
+    /// <summary>
+    /// Activates the RU routing preset chosen in the simple mode:
+    /// auto = all except Russia, all, blocked-only.
+    /// </summary>
+    private async Task ApplySimpleRoutingAsync(string choice, CancellationToken ct)
+    {
+        var items = await ConfigDbQuery.RoutingItems();
+        var ru = items
+            .Where(r => (r.Remarks ?? string.Empty).StartsWith("RUv1", StringComparison.Ordinal))
+            .ToList();
+        if (ru.Count == 0)
+        {
+            PushLog(ResUI.SimpleLogNoRouting);
+            return;
+        }
+        ct.ThrowIfCancellationRequested();
+        RoutingItem? target = choice switch
+        {
+            "all" => ru.FirstOrDefault(r => r.Remarks == "RUv1-Всё") ?? ru.First(),
+            "blocked" => ru.FirstOrDefault(r => (r.Remarks ?? string.Empty).Contains("Заблокир", StringComparison.Ordinal)) ?? ru.First(),
+            _ => ru.FirstOrDefault(r => (r.Remarks ?? string.Empty).Contains("кроме", StringComparison.Ordinal)) ?? ru.First(),
+        };
+        if (await ConfigDbHandler.SetDefaultRouting(target) != 0)
+        {
+            PushLog(ResUI.SimpleLogNoRouting);
+            return;
+        }
+        PushLog(string.Format(ResUI.SimpleLogRouting, target.Remarks));
     }
 
     private async Task<bool> RunSubscriptionUpdateAsync(List<string> subIds, bool useProxy)
@@ -545,7 +622,7 @@ public partial class SimpleModeViewModel : MyReactiveObject
         {
             ordered = [SimpleModeSelector.RegionAuto];
         }
-        RegionOptions = ordered.Select(code => new RegionOption(code, RegionLabel(code))).ToList();
+        RegionOptions = ordered.Select(code => new NamedOption(code, RegionLabel(code))).ToList();
     }
 
     private static string RegionLabel(string code) => code switch
