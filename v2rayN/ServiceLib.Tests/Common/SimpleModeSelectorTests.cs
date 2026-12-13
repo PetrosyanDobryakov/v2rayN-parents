@@ -64,7 +64,7 @@ public class SimpleModeSelectorTests
             new("dead", "Riga 2", "", -1),
         };
         var top = SimpleModeSelector.TopN(servers, "AUTO", 2);
-        await top.Select(s => s.IndexId).ToList().Should().BeEqualTo(new List<string> { "lv", "de" });
+        await string.Join(",", top.Select(s => s.IndexId)).Should().BeEqualTo("lv,de");
     }
 
     [Test]
